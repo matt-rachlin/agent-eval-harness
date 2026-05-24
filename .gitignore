@@ -1,0 +1,57 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+env/
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+.tox/
+.hypothesis/
+
+# Node
+node_modules/
+.pnpm-store/
+*.log
+.npm/
+
+# Build outputs
+web/dist/
+web/.vite/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Project
+*.duckdb
+*.duckdb.wal
+*.db
+.env
+.env.local
+.env.*.local
+data/
+logs/
+
+# Coverage / CI artifacts
+.coverage
+junit*.xml
+coverage*.xml

@@ -1,0 +1,104 @@
+[project]
+name = "agent-eval-harness"
+version = "0.1.0"
+description = "Open-source, self-hostable, OpenTelemetry-native eval harness that runs online evals on live agent traces."
+readme = "README.md"
+requires-python = ">=3.12"
+license = { text = "MIT" }
+authors = [{ name = "Matt Rachlin", email = "226089523+matt-rachlin@users.noreply.github.com" }]
+keywords = ["llm", "agents", "evals", "observability", "opentelemetry", "otel", "ai"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Topic :: Software Development :: Quality Assurance",
+]
+
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.32.0",
+    "pydantic>=2.9.0",
+    "duckdb>=1.1.0",
+    "typer>=0.15.0",
+    "rich>=13.9.0",
+    "httpx>=0.27.0",
+    "anyio>=4.6.0",
+    "opentelemetry-proto>=1.28.0",
+    "scipy>=1.14.0",
+    "protobuf>=5.28.0",
+    "python-multipart>=0.0.12",
+]
+
+[project.optional-dependencies]
+judge-anthropic = ["anthropic>=0.40.0"]
+judge-openai = ["openai>=1.50.0"]
+judge-ollama = ["ollama>=0.4.0"]
+all-judges = [
+    "anthropic>=0.40.0",
+    "openai>=1.50.0",
+    "ollama>=0.4.0",
+]
+dev = [
+    "pytest>=8.3.0",
+    "pytest-asyncio>=0.24.0",
+    "pytest-cov>=6.0.0",
+    "pytest-mock>=3.14.0",
+    "hypothesis>=6.115.0",
+    "ruff>=0.7.0",
+    "mypy>=1.13.0",
+    "types-protobuf>=5.28.0",
+    "httpx>=0.27.0",
+]
+
+[project.scripts]
+aeh = "agent_eval_harness.cli.main:app"
+
+[project.urls]
+Homepage = "https://github.com/matt-rachlin/agent-eval-harness"
+Repository = "https://github.com/matt-rachlin/agent-eval-harness"
+Documentation = "https://github.com/matt-rachlin/agent-eval-harness#readme"
+Changelog = "https://github.com/matt-rachlin/agent-eval-harness/blob/main/CHANGELOG.md"
+Issues = "https://github.com/matt-rachlin/agent-eval-harness/issues"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/agent_eval_harness"]
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+addopts = [
+    "-ra",
+    "--strict-config",
+    "--strict-markers",
+]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+markers = [
+    "integration: integration tests requiring full stack",
+    "slow: tests that take >1s",
+]
+
+[tool.coverage.run]
+source = ["src/agent_eval_harness"]
+branch = true
+omit = [
+    "*/tests/*",
+    "*/_version.py",
+]
+
+[tool.coverage.report]
+precision = 1
+show_missing = true
+skip_covered = false
+exclude_lines = [
+    "pragma: no cover",
+    "raise NotImplementedError",
+    "if TYPE_CHECKING:",
+    "@overload",
+]
