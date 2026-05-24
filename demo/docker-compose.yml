@@ -1,0 +1,66 @@
+# Demo overlay: run the demo agent against a local AEH stack.
+#
+# Usage (from repo root):
+#
+#   docker compose up                                    # start AEH
+#   docker compose -f docker-compose.yml -f demo/docker-compose.yml up demo-agent
+#
+# Or run the agent directly on the host pointing at the dockerised collector:
+#
+#   DEMO_COLLECTOR_URL=http://localhost:4318/v1/traces python -m demo.agent --all-scenarios
+
+services:
+  demo-agent:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    image: aeh-demo:dev
+    profiles: ["demo"]
+    environment:
+      DEMO_COLLECTOR_URL: http://collector:4318/v1/traces
+      DEMO_CALC_VERSION: "1.0"
+    depends_on:
+      collector:
+        condition: service_healthy
+    command:
+      - python
+      - -m
+      - demo.agent
+      - --all-scenarios
+
+  demo-seed:
+    image: aeh-demo:dev
+    profiles: ["demo"]
+    environment:
+      DEMO_COLLECTOR_URL: http://collector:4318/v1/traces
+    depends_on:
+      collector:
+        condition: service_healthy
+    command:
+      - python
+      - -m
+      - demo.seed_data
+      - --base-url
+      - http://collector:4318
+      - --count
+      - "300"
+      - --days
+      - "7"
+      - --regression-count
+      - "30"
+
+  demo-regression:
+    image: aeh-demo:dev
+    profiles: ["demo"]
+    environment:
+      DEMO_COLLECTOR_URL: http://collector:4318/v1/traces
+      DEMO_CALC_VERSION: "2.0"
+    depends_on:
+      collector:
+        condition: service_healthy
+    command:
+      - python
+      - -m
+      - demo.agent
+      - --question
+      - "what is 10 % 3 plus 2"

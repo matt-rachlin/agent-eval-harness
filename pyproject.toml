@@ -70,6 +70,9 @@ build-backend = "hatchling.build"
 [tool.hatch.build.targets.wheel]
 packages = ["src/agent_eval_harness"]
 
+[tool.hatch.build.targets.wheel.shared-data]
+"src/agent_eval_harness/py.typed" = "agent_eval_harness/py.typed"
+
 [tool.pytest.ini_options]
 minversion = "8.0"
 addopts = [
@@ -78,6 +81,7 @@ addopts = [
     "--strict-markers",
 ]
 testpaths = ["tests"]
+pythonpath = ["."]
 asyncio_mode = "auto"
 markers = [
     "integration: integration tests requiring full stack",
