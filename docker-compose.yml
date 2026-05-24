@@ -1,0 +1,45 @@
+name: agent-eval-harness
+
+services:
+  aeh:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: agent-eval-harness:local
+    container_name: aeh-server
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+      - "4318:4318"
+    volumes:
+      - ./data:/data
+    environment:
+      AEH_DB_PATH: /data/aeh.duckdb
+      AEH_CORS_ALLOW_ALL: "1"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/healthz"]
+      interval: 15s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+    networks:
+      - aeh-net
+
+  web:
+    image: nginx:alpine
+    container_name: aeh-web
+    restart: unless-stopped
+    depends_on:
+      aeh:
+        condition: service_healthy
+    ports:
+      - "3000:80"
+    volumes:
+      - ./web/dist:/usr/share/nginx/html:ro
+      - ./docker/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    networks:
+      - aeh-net
+
+networks:
+  aeh-net:
+    driver: bridge

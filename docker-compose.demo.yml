@@ -1,0 +1,44 @@
+name: agent-eval-harness
+
+# Overlay: docker compose -f docker-compose.yml -f docker-compose.demo.yml up
+# Seeds historical traces, then runs a small batch of live demo questions.
+
+services:
+  demo-seed:
+    image: agent-eval-harness:local
+    container_name: aeh-demo-seed
+    depends_on:
+      aeh:
+        condition: service_healthy
+    entrypoint:
+      - python
+      - -m
+      - demo.seed_data
+      - --base-url
+      - http://aeh:8000
+      - --count
+      - "300"
+      - --days
+      - "7"
+    restart: "no"
+    networks:
+      - aeh-net
+
+  demo-agent:
+    image: agent-eval-harness:local
+    container_name: aeh-demo-agent
+    depends_on:
+      aeh:
+        condition: service_healthy
+      demo-seed:
+        condition: service_completed_successfully
+    entrypoint:
+      - python
+      - -m
+      - demo.agent
+      - --collector-url
+      - http://aeh:8000/v1/traces
+      - --all-scenarios
+    restart: "no"
+    networks:
+      - aeh-net
