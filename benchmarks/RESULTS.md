@@ -2,7 +2,7 @@
 
 Run on: 2026-05-24 20:45 UTC
 
-Host: 12th Gen Intel(R) Core(TM) i9-12900K, 62 GB RAM (m-box)
+Host: 12th Gen Intel(R) Core(TM) i9-12900K, 62 GB RAM
 
 Python: 3.13.12 (Linux-6.18.12-200.fc43.x86_64-x86_64-with-glibc2.42)
 

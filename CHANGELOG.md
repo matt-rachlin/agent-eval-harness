@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Regression detection discovered evaluator names from the wall clock instead of the
+  `now` it was given, so a run over historical data found none. It now uses `now`.
+
+### Changed
+
+- Security reports go through GitHub private vulnerability reporting, not email.
+
 ## [0.1.0] — 2026-05-24
 
 Initial release.

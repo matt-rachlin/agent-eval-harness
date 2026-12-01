@@ -17,7 +17,8 @@ minor release cycle, then go end-of-life.
 
 Please do not file public GitHub issues for security problems.
 
-Email **226089523+matt-rachlin@users.noreply.github.com** with subject `[aeh security]`. Include:
+Use **Report a vulnerability** on this repository's Security tab (GitHub private
+vulnerability reporting). Include:
 
 - The version (`aeh version`).
 - A description of the issue and the impact you believe it has.

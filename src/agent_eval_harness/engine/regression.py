@@ -41,7 +41,7 @@ async def detect_regressions(
     current_start = baseline_end
     current_end = now
 
-    names = eval_names if eval_names is not None else await _discover_eval_names(store)
+    names = eval_names if eval_names is not None else await _discover_eval_names(store, now)
     alerts: list[RegressionAlert] = []
     for name in names:
         baseline = await _fetch_scores(store, name, baseline_start, baseline_end)
@@ -130,10 +130,14 @@ def _ensure_utc(dt: datetime) -> datetime:
     return dt.astimezone(UTC)
 
 
-async def _discover_eval_names(store: TraceStore) -> list[str]:
-    """Best-effort: fetch a window of recent results to learn eval names."""
+async def _discover_eval_names(store: TraceStore, now: datetime) -> list[str]:
+    """Best-effort: fetch a window of results before ``now`` to learn eval names.
 
-    recent = await store.list_eval_results(since=datetime.now(UTC) - timedelta(days=30), limit=1000)
+    The window is anchored on the caller's ``now``, not the wall clock, so a
+    detection run over historical data finds the evaluators that were active then.
+    """
+
+    recent = await store.list_eval_results(since=now - timedelta(days=30), limit=1000)
     return sorted({r.eval_name for r in recent})
 
 
