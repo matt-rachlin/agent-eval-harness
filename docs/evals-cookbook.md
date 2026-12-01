@@ -151,9 +151,9 @@ import re
 
 
 _PII_PATTERNS = [
-    re.compile(r"\b[\w.+-]+@[\w-]+\.[\w.-]+\b"),                       # email
-    re.compile(r"\b\d{3}-\d{2}-\d{4}\b"),                              # SSN-ish
-    re.compile(r"\b(?:\d[ -]*?){13,19}\b"),                            # card number
+    re.compile(r"\b[\w.+-]+@[\w-]+\.[\w.-]+\b"),  # email
+    re.compile(r"\b\d{3}-\d{2}-\d{4}\b"),  # SSN-ish
+    re.compile(r"\b(?:\d[ -]*?){13,19}\b"),  # card number
 ]
 
 

@@ -61,6 +61,7 @@ that matches their trigger (in v0.1, that's `on_trace`).
 from agent_eval_harness import Trace
 from agent_eval_harness.engine import EvalReturn, evaluator
 
+
 @evaluator(
     name="tool_call_succeeded",
     version="1.0",

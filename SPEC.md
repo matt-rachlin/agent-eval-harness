@@ -161,38 +161,42 @@ from datetime import datetime
 from typing import Literal, Any
 from uuid import UUID
 
+
 class Span(BaseModel):
-    span_id: str                              # hex string, 16 chars
-    trace_id: str                             # hex string, 32 chars
+    span_id: str  # hex string, 16 chars
+    trace_id: str  # hex string, 32 chars
     parent_span_id: str | None = None
-    name: str                                 # e.g. "agent.step", "tool.call"
+    name: str  # e.g. "agent.step", "tool.call"
     start_time_unix_nano: int
     end_time_unix_nano: int
     status_code: Literal["OK", "ERROR", "UNSET"] = "UNSET"
     status_message: str | None = None
     attributes: dict[str, Any] = Field(default_factory=dict)
     # AEH-specific attributes (lifted from attributes for convenience)
-    agent_name: str | None = None             # from "agent.name"
-    agent_run_id: str | None = None           # from "agent.run_id"
-    tool_name: str | None = None              # from "agent.tool_name"
-    model: str | None = None                  # from "gen_ai.request.model"
-    cost_usd: float | None = None             # from "gen_ai.cost.usd"
-    tokens_input: int | None = None           # from "gen_ai.usage.input_tokens"
-    tokens_output: int | None = None          # from "gen_ai.usage.output_tokens"
+    agent_name: str | None = None  # from "agent.name"
+    agent_run_id: str | None = None  # from "agent.run_id"
+    tool_name: str | None = None  # from "agent.tool_name"
+    model: str | None = None  # from "gen_ai.request.model"
+    cost_usd: float | None = None  # from "gen_ai.cost.usd"
+    tokens_input: int | None = None  # from "gen_ai.usage.input_tokens"
+    tokens_output: int | None = None  # from "gen_ai.usage.output_tokens"
+
 
 class Trace(BaseModel):
     trace_id: str
     spans: list[Span]
     root_span_id: str | None = None
-    agent_name: str | None = None             # derived from root span
+    agent_name: str | None = None  # derived from root span
     agent_run_id: str | None = None
     started_at: datetime
     ended_at: datetime
     duration_ms: float
     span_count: int
 
+
 class AgentRun(BaseModel):
     """Higher-level grouping: one user task → may span many traces."""
+
     run_id: str
     agent_name: str
     started_at: datetime
@@ -200,27 +204,30 @@ class AgentRun(BaseModel):
     trace_ids: list[str]
     metadata: dict[str, Any] = Field(default_factory=dict)
 
+
 class EvalResult(BaseModel):
     id: UUID
     eval_name: str
-    eval_version: str                         # for tracking eval changes over time
+    eval_version: str  # for tracking eval changes over time
     trace_id: str
-    span_id: str | None = None                # if eval was scoped to a span
-    score: float                              # 0.0 - 1.0
-    passed: bool                              # threshold-based
-    reasoning: str | None = None              # for LLM-judge evals
+    span_id: str | None = None  # if eval was scoped to a span
+    score: float  # 0.0 - 1.0
+    passed: bool  # threshold-based
+    reasoning: str | None = None  # for LLM-judge evals
     metadata: dict[str, Any] = Field(default_factory=dict)
     evaluated_at: datetime
     execution_ms: float
+
 
 class EvalDefinition(BaseModel):
     name: str
     version: str
     description: str
     trigger: Literal["on_trace", "on_run", "manual"]
-    threshold: float = 0.5                    # score >= threshold → passed
+    threshold: float = 0.5  # score >= threshold → passed
     llm_judge: bool = False
-    module_path: str                          # e.g. "demo.evals.tool_call_valid"
+    module_path: str  # e.g. "demo.evals.tool_call_valid"
+
 
 class RegressionAlert(BaseModel):
     eval_name: str
@@ -228,11 +235,11 @@ class RegressionAlert(BaseModel):
     current_window: tuple[datetime, datetime]
     baseline_mean: float
     current_mean: float
-    delta_pct: float                          # negative = regression
-    p_value: float                            # Welch's t-test
+    delta_pct: float  # negative = regression
+    p_value: float  # Welch's t-test
     n_baseline: int
     n_current: int
-    is_significant: bool                      # p < 0.05 and |delta| > 5%
+    is_significant: bool  # p < 0.05 and |delta| > 5%
 ```
 
 ## Storage schema (DuckDB)
@@ -325,6 +332,7 @@ from typing import Protocol, AsyncIterator
 from datetime import datetime
 from ..schema import Trace, Span, AgentRun, EvalResult, EvalDefinition
 
+
 class TraceStore(Protocol):
     async def init_schema(self) -> None: ...
     async def insert_spans(self, spans: list[Span]) -> None: ...
@@ -342,6 +350,7 @@ class TraceStore(Protocol):
     async def stream_new_traces(self) -> AsyncIterator[Trace]:
         """Async stream of new traces as they're ingested. Drives online evals."""
         ...
+
     async def insert_eval_result(self, result: EvalResult) -> None: ...
     async def register_eval(self, definition: EvalDefinition) -> None: ...
     async def list_eval_results(
@@ -368,6 +377,7 @@ class TraceStore(Protocol):
 
 from agent_eval_harness import evaluator, Trace, EvalResult
 
+
 # Deterministic evaluator
 @evaluator(
     name="tool_call_succeeded",
@@ -383,6 +393,7 @@ def tool_call_succeeded(trace: Trace) -> EvalResult:
     failed = [s for s in tool_spans if s.status_code != "OK"]
     score = 1.0 - (len(failed) / len(tool_spans))
     return EvalResult.score(score, reasoning=f"{len(failed)}/{len(tool_spans)} failed")
+
 
 # LLM-as-judge evaluator
 @evaluator(
